@@ -18,3 +18,15 @@ Note: single seed, light LightGBM settings. To be re-run fairly with several see
 | Blend: GNN 0.3 + LightGBM 0.7, rank average | 0.590 | 77.9% |
 
 Note: blend weights tried on the test set, so exploratory. Needs validation-based selection and several seeds.
+
+## Robustness to fraudster stealth (simulator v2), test PR-AUC / recall in top 1%
+
+| Stealth | LGB trained at 0.6 | GNN trained at 0.6 | LGB adv-trained 0.9 | GNN adv-trained 0.9 |
+|---|---|---|---|---|
+| 0.0 | 0.639 / 96.3% | 1.000 / 100% | 0.114 / 36.0% | 0.964 / 100% |
+| 0.3 | 0.683 / 94.0% | 0.978 / 99.4% | 0.253 / 58.7% | 0.893 / 96.9% |
+| 0.6 | 0.613 / 86.2% | 0.939 / 97.5% | 0.438 / 77.6% | 0.904 / 97.5% |
+| 0.8 | 0.559 / 76.3% | 0.913 / 97.1% | 0.511 / 76.5% | 0.933 / 97.1% |
+| 1.0 | 0.182 / 39.2% | 0.481 / 65.2% | 0.287 / 49.5% | 0.757 / 85.3% |
+
+Note: single seed, to be confirmed with several seeds.
