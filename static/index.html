@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MuleHunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bl:#05070d;--dp:rgba(12,16,26,.9);--hd:rgba(5,7,13,.96);--ln:rgba(255,255,255,.32);--wh:#ffffff;--ch:#a8b1c2;--rd:#ff4d4d;--am:#c6ff1a;--mt:#ffffff;--ink:#05070d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--wh);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh;background-color:var(--bl);
+background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:16px 16px,16px 16px,80px 80px,80px 80px}
+.d,h1,h2,.brand,.big,.al b,.al i,.num{font-family:"Big Shoulders Display",Impact,sans-serif}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 36px 0;background:var(--hd);border-bottom:2px solid var(--wh)}
+.brand{font-weight:800;font-size:32px;line-height:1;padding-bottom:12px}.brand span{font:500 14px "IBM Plex Sans";color:var(--ch);margin-left:12px}
+nav{display:flex;gap:3px}
+nav button{font:600 15px "IBM Plex Sans";color:var(--ch);background:transparent;border:1px solid transparent;border-bottom:0;padding:9px 20px;cursor:pointer}
+nav button:hover{color:var(--wh);border-color:var(--ln)}nav button.on{color:var(--ink);background:var(--wh)}
+.st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ch);padding-bottom:12px}
+.led{width:10px;height:10px;border-radius:50%;background:var(--ch)}.led.ok{background:var(--mt);box-shadow:0 0 10px var(--mt)}.led.bad{background:var(--rd)}
+#dm{display:none;background:var(--am);color:var(--ink);font-weight:700;padding:2px 9px;font-size:12px}
+main{max-width:1320px;margin:0 auto;padding:10px 36px 30px}
+.v{display:none}.v.on{display:block}
+.hero{display:grid;grid-template-columns:1.15fr 1.5fr;gap:34px;align-items:end;padding-top:34px}
+h1{font-weight:800;font-size:clamp(54px,7.4vw,104px);line-height:.9;margin:0}
+.hero p{color:var(--ch);max-width:44ch;margin:16px 0 0;font-size:16px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kp>div{position:relative;border-top:2px solid var(--wh);padding-top:12px}
+.kp>div:before,.kp>div:after{content:"";position:absolute;top:-7px;width:2px;height:12px;background:var(--wh)}.kp>div:before{left:0}.kp>div:after{right:0}
+.big{display:block;font-weight:800;font-size:clamp(46px,5.4vw,80px);line-height:1}
+.kp>div:nth-child(2) .big{color:var(--am)}.kp>div:nth-child(3) .big{color:var(--rd)}
+.kp span{color:var(--ch);font-size:13px}
+.sec{position:relative;background:var(--dp);border:1px solid var(--ln);padding:28px 20px 18px;margin-top:34px}
+.sec>h2{position:absolute;top:-14px;left:16px;margin:0;padding:0 10px;background:var(--bl);font-weight:800;font-size:22px;letter-spacing:.02em}
+.g{display:grid;grid-template-columns:1fr 340px;gap:22px}.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+#cy{height:520px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.1),transparent 70%)}
+.gb{position:relative}#em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ch);font-size:17px;pointer-events:none;text-align:center;padding:20px}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--ch);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#al{max-height:540px;overflow:auto}
+.al{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-bottom:1px dashed var(--ln);border-left:5px solid var(--c);cursor:pointer}
+.al:hover,.al.on{background:rgba(255,255,255,.12)}.al b{font-size:27px;line-height:1;font-weight:800}.al small{display:block;color:var(--ch);font-size:12px}
+.al i{font-style:normal;font-weight:800;font-size:26px;color:var(--c)}
+.rf{float:right;font:600 12px "IBM Plex Sans";color:var(--wh);background:transparent;border:1px solid var(--ln);padding:4px 10px;cursor:pointer;margin:-6px 0 8px}
+.tg{display:inline-block;padding:3px 12px;font-weight:700;font-size:13px;color:var(--ink)}.tg.high{background:var(--rd)}.tg.med{background:var(--am)}.tg.low{background:var(--mt)}
+#sm{margin:14px 0 4px;font-size:17px;line-height:1.65;min-height:80px}
+.mt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:14px;font-size:14px;color:var(--ch)}.mt b{color:var(--wh)}.mt u{grid-column:1/3;height:8px;display:block;border:1px solid var(--wh)}
+.cb{position:relative;height:260px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+label{display:block;margin:16px 0 2px;font-size:13px;color:var(--ch)}
+input,select{width:100%;background:transparent;border:0;border-bottom:2px solid var(--ln);color:var(--wh);padding:6px 2px;font:500 20px "IBM Plex Sans";outline:none;border-radius:0}
+input:focus,select:focus{border-color:var(--am)}option{color:#000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.bt{background:var(--am);color:var(--ink);border:0;padding:13px 24px;font:700 16px "IBM Plex Sans";cursor:pointer;box-shadow:4px 4px 0 var(--wh);transition:.15s}
+.bt:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--wh)}
+.gh{background:transparent;color:var(--wh);border:1px solid var(--wh);padding:12px 18px;font:600 14px "IBM Plex Sans";cursor:pointer}.gh:hover{background:rgba(255,255,255,.14)}
+.er{color:var(--am);min-height:22px;margin-top:12px;font-weight:600}
+.gauge{text-align:center}.gauge svg{width:100%;max-width:380px}
+.num{display:block;font-weight:800;font-size:112px;line-height:.8;margin-top:-52px}.vd{font-size:20px;font-weight:700;margin-top:12px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}.ch span{border:1px solid var(--ln);padding:4px 10px;font-size:12px;color:var(--ch)}.ch b{color:var(--wh)}
+.seg{display:inline-flex;border:1px solid var(--wh)}.seg button{font:600 14px "IBM Plex Sans";color:var(--wh);background:transparent;border:0;padding:9px 16px;cursor:pointer}.seg button.on{background:var(--wh);color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border:0;background:linear-gradient(90deg,var(--mt),var(--am),var(--rd));margin:30px 0 8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--bl);border:4px solid var(--wh);transform:rotate(45deg);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--bl);border:4px solid var(--wh);border-radius:0;cursor:pointer}
+.tk{display:flex;justify-content:space-between;font-size:13px;color:var(--ch)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:22px 0}.cmp .big{font-size:clamp(70px,9vw,128px)}.cmp small{color:var(--ch);display:block;font-size:14px}
+.note{border-left:5px solid var(--rd);padding:10px 16px;background:rgba(255,255,255,.07);font-style:italic;font-size:16px;margin-top:10px}
+.fine{font-size:12px;color:var(--ch);margin-top:14px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln)}th{font-size:12px;color:var(--ch);font-weight:500}
+footer{display:flex;justify-content:flex-end;padding:0 36px 36px}footer table{width:auto;border:1px solid var(--wh);font-size:12px}footer td{border:1px solid var(--ln);padding:5px 14px}footer td:first-child{color:var(--ch)}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+main,footer{position:relative;z-index:1}
+body{background-position:0 calc(var(--sy,0)*-.2px),0 calc(var(--sy,0)*-.2px),0 calc(var(--sy,0)*-.4px),0 calc(var(--sy,0)*-.4px)}
+h1{transform:translateY(calc(var(--sy,0)*-.1px))}
+#pg{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--am);transform-origin:0 50%;transform:scaleX(0);z-index:30;box-shadow:0 0 14px var(--am)}
+#spot{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(460px circle at var(--mx,72%) var(--my,12%),rgba(198,255,26,.1),transparent 70%)}
+header{transition:padding .3s}header.sm{padding-top:6px}header.sm .brand{font-size:23px;padding-bottom:7px;transition:.3s}header.sm .st{padding-bottom:7px}
+.tick{position:relative;z-index:1;overflow:hidden;white-space:nowrap;background:var(--am);color:var(--ink);font:700 15px "IBM Plex Sans";border-bottom:2px solid var(--wh)}
+.tick div{display:inline-block;padding:8px 0;animation:mq 46s linear infinite}.tick:hover div{animation-play-state:paused}.tick span{margin:0 30px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.sec{transition:border-color .3s,box-shadow .3s}.sec:hover{border-color:var(--am);box-shadow:0 0 0 1px var(--am),0 0 44px rgba(198,255,26,.12)}
+.kp>div:nth-child(2) .big{text-shadow:0 0 36px rgba(198,255,26,.4)}
+#top{position:fixed;right:22px;bottom:22px;z-index:30;width:46px;height:46px;background:var(--am);color:var(--ink);border:0;font:800 22px "IBM Plex Sans";cursor:pointer;box-shadow:4px 4px 0 var(--wh);opacity:0;pointer-events:none;transition:opacity .25s}#top.on{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div{animation:none}h1{transform:none}}
+@media(max-width:980px){.hero,.g,.g2,.fm,.cmp{grid-template-columns:1fr}main{padding:10px 18px}header{padding:14px 18px 0}}
+</style>
+</head>
+<body>
+<div id="pg"></div><div id="spot"></div><button id="top" aria-label="Back to top">↑</button>
+<header>
+  <div class="brand">MuleHunter<span>Follow the money through the mule network</span></div>
+  <nav id="nav"><button class="on" data-v="ov">Overview</button><button data-v="sc">Payment scorer</button><button data-v="lab">Adversarial lab</button><button data-v="rs">Model results</button></nav>
+  <div class="st"><span id="dm">Showing demo data</span><i class="led" id="led"></i><span id="stxt">Connecting</span></div>
+</header>
+<div class="tick"><div id="tk"></div></div>
+<main>
+
+<section class="v on" id="ov">
+  <div class="hero">
+    <div><h1>Trace the money.<br>Break the ring.</h1><p>Every payment is scored in milliseconds. Pick an alert and watch the laundering path draw itself.</p></div>
+    <div class="kp">
+      <div><b class="big" id="m1">0</b><span>payments scored</span></div>
+      <div><b class="big" id="m2">0</b><span>alerts raised</span></div>
+      <div><b class="big" id="m3">0</b><span>high risk</span></div>
+    </div>
+  </div>
+  <div class="g">
+    <div class="sec"><h2>Money path</h2>
+      <div class="gb"><div id="cy"></div><div id="em">Pick an alert from the list to draw its money path.</div></div>
+      <div class="lg"><span><i style="background:var(--rd)"></i>High risk</span><span><i style="background:var(--am)"></i>Medium</span><span><i style="background:var(--mt)"></i>Low</span><span>Node size grows with risk. Drag nodes, scroll to zoom.</span></div>
+    </div>
+    <div class="sec"><h2>Alerts</h2><button class="rf" id="rf">Refresh</button><div id="al"></div></div>
+  </div>
+  <div class="g2">
+    <div class="sec"><h2>Alerts by hour</h2><div class="cb"><canvas id="cT"></canvas></div></div>
+    <div class="sec"><h2>Case file</h2><span id="bd" class="tg low">No case open</span><p id="sm">Pick an alert to open its case file.</p><div id="dec"></div></div>
+  </div>
+</section>
+
+<section class="v" id="sc">
+  <div class="hero"><div><h1>Score a payment.</h1><p>Send a payment to the scoring API and watch the meter respond. Try the normal example, then the suspicious one.</p></div><div></div></div>
+  <div class="fm">
+    <div class="sec"><h2>Payment</h2>
+      <div class="two"><div><label for="snd">Sender account</label><input id="snd" type="number" value="123"></div><div><label for="rcv">Receiver account</label><input id="rcv" type="number" value="51000"></div></div>
+      <div class="two"><div><label for="amt">Amount in rupees</label><input id="amt" type="number" value="450"></div><div><label for="chn">Channel</label><select id="chn"><option value="p2p">Person to person</option><option value="merchant">Merchant</option></select></div></div>
+      <label for="ts">Date and time</label><input id="ts" type="datetime-local" value="2026-01-29T14:30">
+      <div class="row"><button class="bt" id="go">Score payment</button><button class="gh" id="pN">Normal example</button><button class="gh" id="pS">Suspicious example</button></div>
+      <div class="er" id="err"></div>
+    </div>
+    <div class="sec"><h2>Risk meter</h2>
+      <div class="gauge">
+        <svg viewBox="0 0 120 68"><path d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><path id="arc" d="M10 60A50 50 0 0 1 110 60" pathLength="100" fill="none" stroke-width="9" stroke-dasharray="0 100" style="stroke:var(--mt);transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1),stroke .4s"/></svg>
+        <span class="num" id="gn">--</span><div class="vd" id="vd">Waiting for a payment</div>
+      </div>
+      <div class="ch" id="ch"></div>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="lab">
+  <div class="hero"><div><h1>Fraudsters adapt.</h1><p>Make the rings stealthier and see what happens to detection. At 0 the rings are blatant. At 1 they use small amounts, slow hops, real accounts and decoy payments.</p></div><div></div></div>
+  <div class="sec"><h2>Stealth test</h2>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span>Detector trained on</span>
+      <div class="seg" id="mode"><button class="on" data-m="base">Normal rings</button><button data-m="adv">Stealthy rings</button></div></div>
+    <input type="range" id="sl" min="0" max="4" step="1" value="2" aria-label="Fraudster stealth">
+    <div class="tk"><span>0.0</span><span>0.3</span><span>0.6</span><span>0.8</span><span>1.0</span></div>
+    <div class="cmp"><div><small>Graph model (GNN), PR-AUC</small><b class="big" id="nG" style="color:var(--mt)">0</b><small id="rG"></small></div>
+      <div><small>Tabular model (LightGBM), PR-AUC</small><b class="big" id="nL" style="color:var(--am)">0</b><small id="rL"></small></div></div>
+    <div class="cb" style="height:300px"><canvas id="cL"></canvas></div>
+    <div class="note" id="ins"></div>
+    <div class="fine">Simulated payments, single run. Higher is better.</div>
+  </div>
+</section>
+
+<section class="v" id="rs">
+  <div class="hero"><div><h1>How the models score.</h1><p>IBM anti-money-laundering data, 5 million payments, about 0.1% laundering, split by time.</p></div><div></div></div>
+  <div class="sec"><h2>PR-AUC by model</h2>
+    <div class="cb" style="height:330px"><canvas id="cR"></canvas></div>
+    <table><thead><tr><th>Model</th><th>PR-AUC</th><th>Fraud found in top 1%</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="fine">Exploratory single-run numbers. The blend weight was tried on the test set and the Colab LightGBM used a slightly different feature set, so these will be re-run with several seeds before publication.</div>
+  </div>
+</section>
+</main>
+<footer><table><tr><td>Project</td><td>MuleHunter</td></tr><tr><td>Data</td><td>Simulated and public</td></tr><tr><td>Status</td><td>Research prototype</td></tr></table></footer>
+
+<script>
+const $=i=>document.getElementById(i),V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const inr=n=>"\u20B9"+Math.round(n).toLocaleString("en-IN"),lv=r=>r>=.7?"high":r>=.3?"med":"low",col=r=>r>=.7?V("--rd"):r>=.3?V("--am"):V("--mt");
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;let demo=false,cy,tw,off=0,CH={};
+const api=async u=>{try{const r=await fetch(u);if(!r.ok)throw 0;return await r.json()}catch(e){return null}};
+Chart.defaults.color="#c4d4ff";Chart.defaults.borderColor="rgba(255,255,255,.18)";Chart.defaults.font.family='"IBM Plex Sans",sans-serif';
+const mk=(id,c)=>{CH[id]&&CH[id].destroy();CH[id]=new Chart($(id),c)};
+const count=(el,to)=>{const t0=performance.now(),f=t=>{const p=RM?1:Math.min((t-t0)/900,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString("en-IN");p<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};
+const typeIt=(el,t)=>{clearInterval(tw);if(RM){el.textContent=t;return}el.textContent="";let i=0;tw=setInterval(()=>{el.textContent=t.slice(0,++i);i>=t.length&&clearInterval(tw)},14)};
+
+const DG={nodes:[[11,.35],[12,.38],[13,.33],[52000,.97],[52001,.9],[52002,.91],[52005,.88],[52006,.89],[52008,.95]].map(([id,risk])=>({id,risk})),
+edges:[[11,52000,18200],[12,52000,9400],[13,52000,26800],[52000,52001,30100],[52000,52002,23900],[52001,52005,29500],[52002,52006,23400],[52005,52008,28600],[52006,52008,22700]].map(([source,target,amount])=>({source,target,amount,risk:.8})),
+max_risk:.97,summary:"Three victims paid collector account 52000. Within 41 minutes the money fanned out through four mule accounts and landed in cash-out account 52008. About \u20B92,12,600 moved across 9 payments."};
+const DA=[[38200,.97,52000,52001,"2026-01-27T19:45"],[29500,.96,52001,52005,"2026-01-27T20:15"],[28600,.95,52005,52008,"2026-01-27T20:30"],[26800,.93,13,52000,"2026-01-27T19:12"],[23900,.91,52000,52002,"2026-01-27T19:55"],[18200,.62,11,52000,"2026-01-27T19:05"]].map(([amount,risk,sender,receiver,ts])=>({amount,risk,sender,receiver,ts}));
+
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  document.querySelectorAll(".v").forEach(v=>v.classList.remove("on"));$(b.dataset.v).classList.add("on");
+  if(b.dataset.v==="lab")drawLab();if(b.dataset.v==="rs")drawRes();});
+
+async function health(){const h=await api("/health");$("led").className="led "+(h?"ok":"bad");$("stxt").textContent=h?"API online":"API offline"}
+
+async function init(){
+  let s=await api("/stats"),a=await api("/alerts?limit=500");
+  demo=!s||!s.scored||!a;if(demo){s={scored:65471,alerts:340,high:112};a=DA}
+  $("dm").style.display=demo?"inline-block":"none";
+  {const tx=a.slice(0,8).map(x=>"<span>"+(x.risk>=.7?"High risk":"Review")+": "+inr(x.amount)+" from "+x.sender+" to "+x.receiver+", score "+x.risk.toFixed(2)+"</span>").join("");$("tk").innerHTML=tx+tx}
+  count($("m1"),s.scored);count($("m2"),s.alerts);count($("m3"),s.high);
+  const rv=s.alerts-s.high;
+  $("dec").innerHTML=[["Sent for review",rv,"var(--am)"],["Blocked for review",s.high,"var(--rd)"]].map(([l,n,c])=>'<div class="mt"><span>'+l+'</span><b>'+n.toLocaleString("en-IN")+'</b><u style="background:linear-gradient(90deg,'+c+' '+(s.alerts?n/s.alerts*100:0)+'%,transparent 0)"></u></div>').join("");
+  let k,v;if(demo){k=["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];v=[3,5,2,9,14,22,31,18,26,48,35,12]}
+  else{const b={};a.forEach(x=>{const h=x.ts.slice(0,13);b[h]=(b[h]||0)+1});const ks=Object.keys(b).sort().slice(-24);k=ks.map(h=>h.slice(5).replace("T"," ")+"h");v=ks.map(h=>b[h])}
+  mk("cT",{type:"bar",data:{labels:k,datasets:[{data:v,backgroundColor:V("--am")}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:60,font:{size:10}}},y:{beginAtZero:true}}}});
+  const box=$("al");box.innerHTML="";
+  a.slice(0,40).forEach(x=>{const d=document.createElement("div");d.className="al";d.style.setProperty("--c",col(x.risk));
+    d.innerHTML="<div><b></b><small></small></div><i></i>";d.querySelector("b").textContent=inr(x.amount);
+    d.querySelector("small").textContent="from "+x.sender+" to "+x.receiver+", "+x.ts.replace("T"," ").slice(5,16);d.querySelector("i").textContent=x.risk.toFixed(2);
+    d.onclick=()=>{document.querySelectorAll(".al").forEach(e=>e.classList.remove("on"));d.classList.add("on");show(x)};box.appendChild(d)});
+}
+
+async function show(x){
+  const g=demo?DG:await api("/graph/"+x.receiver);if(!g)return;
+  typeIt($("sm"),g.summary);const l=lv(g.max_risk||0);$("bd").textContent={high:"High risk",med:"Medium risk",low:"Low risk"}[l];$("bd").className="tg "+l;
+  $("em").style.display=g.nodes.length?"none":"flex";
+  const els=[...g.nodes.map(n=>({data:{id:""+n.id,risk:n.risk,s:22+n.risk*24}})),...g.edges.map((e,i)=>({data:{id:"e"+i,source:""+e.source,target:""+e.target,label:inr(e.amount),risk:e.risk}}))];
+  cy&&cy.destroy();
+  cy=cytoscape({container:$("cy"),elements:els,wheelSensitivity:.3,
+    style:[{selector:"node",style:{"background-color":e=>col(e.data("risk")),"border-width":3,"border-color":"#f5f8ff",label:"data(id)",color:"#f5f8ff","font-size":11,"font-family":"IBM Plex Sans","text-valign":"bottom","text-margin-y":6,width:"data(s)",height:"data(s)","underlay-color":e=>col(e.data("risk")),"underlay-opacity":.35,"underlay-padding":9,"underlay-shape":"ellipse"}},
+      {selector:"edge",style:{width:2.5,"line-color":e=>e.data("risk")>=.7?V("--rd"):"#f5f8ff","line-style":"dashed","line-dash-pattern":[7,5],"target-arrow-shape":"triangle","target-arrow-color":e=>e.data("risk")>=.7?V("--rd"):"#f5f8ff","curve-style":"bezier",label:"data(label)","font-size":10,color:"#f5f8ff","font-family":"IBM Plex Sans","text-background-color":V("--bl"),"text-background-opacity":1,"text-background-padding":3}}],
+    layout:{name:"breadthfirst",directed:true,padding:40,spacingFactor:1.25}});
+  if(!RM){cy.elements().style("opacity",0);cy.nodes().forEach((n,i)=>n.delay(i*110).animate({style:{opacity:1}},{duration:350}));cy.edges().forEach((e,i)=>e.delay(350+i*110).animate({style:{opacity:1}},{duration:350}))}
+}
+setInterval(()=>{if(cy&&!RM){off=(off-1)%24;cy.edges().style("line-dash-offset",off)}},60);
+$("rf").onclick=init;
+
+const LB={src_cnt:"Past payments by sender",dst_cnt:"Past payments to receiver",pair_cnt:"Past payments between them",src_recv_before:"Sender received before",dst_sent_before:"Receiver sent before",hour:"Hour of day"};
+async function score(){
+  $("err").textContent="";let ts=$("ts").value;if(!ts){$("err").textContent="Pick a date and time.";return}if(ts.length===16)ts+=":00";
+  const b={timestamp:ts,sender:parseInt($("snd").value),receiver:parseInt($("rcv").value),amount:parseFloat($("amt").value),channel:$("chn").value};
+  if(isNaN(b.sender)||isNaN(b.receiver)||!(b.amount>0)){$("err").textContent="Enter two account numbers and an amount above zero.";return}
+  try{const r=await fetch("/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+    if(!r.ok){$("err").textContent="The API rejected this payment (error "+r.status+"). Check the values and try again.";return}
+    const d=await r.json(),c=col(d.risk);$("arc").style.stroke=c;$("arc").setAttribute("stroke-dasharray",(d.risk*100).toFixed(1)+" 100");
+    $("gn").textContent=Math.round(d.risk*100)+"%";$("gn").style.color=c;
+    $("vd").textContent=d.decision==="block_review"?"Block and review":d.decision==="review"?"Send for review":"Allow";$("vd").style.color=c;
+    $("ch").innerHTML=Object.keys(LB).map(k=>"<span>"+LB[k]+": <b>"+Math.round(d.features[k])+"</b></span>").join("");
+  }catch(e){$("err").textContent="Cannot reach the API. Start the server and try again."}}
+$("go").onclick=score;
+$("pN").onclick=()=>{$("snd").value=123;$("rcv").value=51000;$("amt").value=450;$("chn").value="merchant";$("ts").value="2026-01-29T14:30"};
+$("pS").onclick=()=>{$("snd").value=7;$("rcv").value=70001;$("amt").value=38000;$("chn").value="p2p";$("ts").value="2026-01-29T03:10"};
+
+const LAB={base:{G:[1,.978,.939,.913,.481],L:[.639,.683,.613,.559,.182],rG:[1,.994,.975,.971,.652],rL:[.963,.94,.862,.763,.392]},adv:{G:[.964,.893,.904,.933,.757],L:[.114,.253,.438,.511,.287],rG:[1,.969,.975,.971,.853],rL:[.36,.587,.776,.765,.495]}};
+const LV=["0.0","0.3","0.6","0.8","1.0"];let mode="base";
+function drawLab(){
+  const i=+$("sl").value,d=LAB[mode];$("nG").textContent=d.G[i].toFixed(2);$("nL").textContent=d.L[i].toFixed(2);
+  $("rG").textContent="Finds "+Math.round(d.rG[i]*100)+"% of fraud in its top 1%";$("rL").textContent="Finds "+Math.round(d.rL[i]*100)+"% of fraud in its top 1%";
+  let t="Trained on "+(mode==="base"?"normal":"stealthy")+" rings, facing stealth "+LV[i]+": the graph model scores "+d.G[i].toFixed(2)+" against "+d.L[i].toFixed(2)+". ";
+  t+=i===4&&mode==="base"?"At full stealth both models collapse. This is the weakness retraining targets.":i===4?"Retraining on stealthy rings lifted the graph model from 0.48 to 0.76 at full stealth.":mode==="adv"&&i<2?"Robustness has a price: a small drop on easy rings, and a big one for LightGBM.":"The graph keeps the rings visible even as amounts and timing get harder to spot.";
+  $("ins").textContent=t;
+  if(CH.cL){CH.cL.data.datasets[0].data=d.G;CH.cL.data.datasets[1].data=d.L;CH.cL.update();return}
+  mk("cL",{type:"line",data:{labels:LV,datasets:[{label:"Graph model",data:d.G,borderColor:V("--mt"),borderWidth:3,pointRadius:6,tension:.3},{label:"LightGBM",data:d.L,borderColor:V("--am"),borderWidth:3,pointRadius:6,tension:.3}]},
+    options:{maintainAspectRatio:false,scales:{y:{min:0,max:1,title:{display:true,text:"PR-AUC"}},x:{title:{display:true,text:"Fraudster stealth"}}},plugins:{legend:{position:"bottom"}}}});
+}
+$("sl").oninput=drawLab;
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mode button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=b.dataset.m;drawLab()});
+
+const RES=[["LightGBM, single payment",.027,"14.7%"],["LightGBM, plus account history",.221,"53.9%"],["LightGBM, plus network features",.242,"72.8%"],["LightGBM, Colab features",.384,"74.4%"],["Graph model (GNN)",.45,"71.8%"],["Graph model and LightGBM blend",.59,"77.9%"]];
+function drawRes(){
+  if(CH.cR)return;
+  mk("cR",{type:"bar",data:{labels:RES.map(r=>r[0]),datasets:[{data:RES.map(r=>r[1]),backgroundColor:RES.map((r,i)=>i===5?V("--am"):V("--wh"))}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:.7}}}});
+  $("tb").innerHTML=RES.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1].toFixed(3)+"</td><td>"+r[2]+"</td></tr>").join("");
+}
+const hd=document.querySelector("header");let busy=false;
+const onS=()=>{const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;$("pg").style.transform="scaleX("+(m>0?y/m:0)+")";hd.classList.toggle("sm",y>60);$("top").classList.toggle("on",y>500);if(!RM)document.documentElement.style.setProperty("--sy",y);busy=false};
+addEventListener("scroll",()=>{if(!busy){busy=true;requestAnimationFrame(onS)}},{passive:true});
+addEventListener("mousemove",e=>{const o=$("spot").style;o.setProperty("--mx",e.clientX+"px");o.setProperty("--my",e.clientY+"px")},{passive:true});
+$("top").onclick=()=>scrollTo({top:0,behavior:RM?"auto":"smooth"});
+if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".sec,.hero>div,.kp>div").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=(i%3)*100+"ms";io.observe(e)})}
+health();setInterval(health,10000);init();
+</script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 from datetime import datetime
 import joblib, numpy as np, pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from sqlalchemy import create_engine, Column, Integer, Float, String, DateTime
+from sqlalchemy import create_engine, Column, Integer, Float, String, DateTime, func, or_
 from sqlalchemy.orm import declarative_base, sessionmaker
 from features import FEATURES
 
@@ -67,6 +68,10 @@ warm_start()
 
 app = FastAPI(title="MuleHunter scoring API")
 
+@app.get("/")
+def home():
+    return FileResponse("static/index.html")
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -83,9 +88,52 @@ def score(p: Payment):
     store.update(p)
     return {"risk": round(risk, 4), "decision": decision, "features": f}
 
+@app.get("/stats")
+def stats():
+    with Session() as s:
+        total = s.query(func.count(Txn.id)).scalar()
+        flagged = s.query(func.count(Txn.id)).filter(Txn.decision != "allow").scalar()
+        high = s.query(func.count(Txn.id)).filter(Txn.decision == "block_review").scalar()
+    return {"scored": total, "alerts": flagged, "high": high}
+
 @app.get("/alerts")
 def alerts(limit: int = 20):
     with Session() as s:
         rows = s.query(Txn).filter(Txn.decision != "allow").order_by(Txn.risk.desc()).limit(limit).all()
-    return [{"id": r.id, "sender": r.sender, "receiver": r.receiver, "amount": r.amount,
-             "risk": round(r.risk, 4), "decision": r.decision} for r in rows]
+        return [{"id": r.id, "sender": r.sender, "receiver": r.receiver, "amount": r.amount,
+                 "risk": round(r.risk, 4), "decision": r.decision, "ts": r.ts.isoformat()} for r in rows]
+
+@app.get("/graph/{account}")
+def graph(account: int, depth: int = 4, min_risk: float = 0.02):
+    seen, frontier, edges = {account}, {account}, {}
+    with Session() as s:
+        for _ in range(depth):
+            nxt = set()
+            for n in frontier:
+                rows = (s.query(Txn).filter(or_(Txn.sender == n, Txn.receiver == n), Txn.risk >= min_risk)
+                        .order_by(Txn.risk.desc()).limit(30).all())
+                for r in rows:
+                    edges[r.id] = r
+                    for m in (r.sender, r.receiver):
+                        if m not in seen:
+                            seen.add(m); nxt.add(m)
+            frontier = nxt
+            if len(seen) > 60:
+                break
+        if not edges:
+            return {"nodes": [], "edges": [], "max_risk": 0, "summary": "No linked suspicious payments found."}
+        node_risk = {}
+        for r in edges.values():
+            for m in (r.sender, r.receiver):
+                node_risk[m] = max(node_risk.get(m, 0), r.risk)
+        total = sum(r.amount for r in edges.values())
+        times = [r.ts for r in edges.values()]
+        mins = int((max(times) - min(times)).total_seconds() // 60)
+        top = max(edges.values(), key=lambda r: r.risk)
+        summary = (f"{len(node_risk)} accounts and {len(edges)} flagged payments are linked. "
+                   f"About Rs {total:,.0f} moved over {mins} minutes. "
+                   f"Highest-risk payment: account {top.sender} to account {top.receiver} (risk {top.risk:.2f}).")
+        return {"nodes": [{"id": n, "risk": round(v, 3)} for n, v in node_risk.items()],
+                "edges": [{"source": r.sender, "target": r.receiver, "amount": r.amount, "risk": round(r.risk, 3)}
+                          for r in edges.values()],
+                "max_risk": round(top.risk, 3), "summary": summary}
