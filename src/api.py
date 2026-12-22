@@ -1,16 +1,19 @@
 from datetime import datetime
 import joblib, numpy as np, pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, Float, String, DateTime, func, or_
 from sqlalchemy.orm import declarative_base, sessionmaker
 from features import FEATURES
+from textcheck import check as check_text
+import os
 
 EPOCH = datetime(1970, 1, 1)
 
 model = joblib.load("models/lgb_v1.joblib")
-engine = create_engine("sqlite:///mulehunter.db", connect_args={"check_same_thread": False})
+DB_URL = os.getenv("DATABASE_URL", "sqlite:///mulehunter.db")
+engine = create_engine(DB_URL, connect_args={"check_same_thread": False} if DB_URL.startswith("sqlite") else {})
 Base = declarative_base()
 
 class Txn(Base):
@@ -33,6 +36,9 @@ class Payment(BaseModel):
     receiver: int
     amount: float
     channel: str = "p2p"
+
+class Message(BaseModel):
+    text: str
 
 class FeatureStore:
     def __init__(self):
@@ -87,6 +93,15 @@ def score(p: Payment):
         s.commit()
     store.update(p)
     return {"risk": round(risk, 4), "decision": decision, "features": f}
+
+@app.post("/check_message")
+def check_message(m: Message):
+    if not m.text.strip():
+        raise HTTPException(status_code=400, detail="Empty message")
+    try:
+        return check_text(m.text)
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
 @app.get("/stats")
 def stats():
