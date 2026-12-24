@@ -56,21 +56,22 @@ def inject_lookalikes(df, n_users, n_merchants, days=30, seed=11):
     return pd.concat([df, _to_df(rows)]).sort_values("timestamp").reset_index(drop=True)
 
 def inject_mule_rings(df, n_users, n_merchants, n_rings=150, days=30, seed=7, stealth=0.5):
-    rng = np.random.default_rng(seed); s = stealth
-    lo, hi = 3000 * (1 - s) + 300 * s, 40000 * (1 - s) + 3000 * s
-    dmax = int(1800 * (1 - s) + 6 * 3600 * s); use_existing = 0.6 * s
-    next_id = n_users + n_merchants; rows = []
+    rng = np.random.default_rng(seed)
+    next_id = n_users + n_merchants; rows = []; ue = 0.0
     def acct():
         nonlocal next_id
-        if rng.random() < use_existing: return int(rng.integers(0, n_users))
+        if rng.random() < ue: return int(rng.integers(0, n_users))
         next_id += 1; return next_id - 1
     def add(sec, a, b, amt, kind, r, fraud=1, ch="p2p"):
         rows.append((int(sec), int(a), int(b), round(float(amt), 2), ch, fraud, r, kind))
     for r in range(n_rings):
+        s = float(rng.choice(stealth)) if isinstance(stealth, (list, tuple)) else stealth
+        lo, hi = 3000 * (1 - s) + 300 * s, 40000 * (1 - s) + 3000 * s
+        dmax = int(1800 * (1 - s) + 6 * 3600 * s); ue = 0.6 * s
         t0 = int(rng.integers(1, days - 2)) * 86400 + int(rng.choice([1, 2, 3, 4, 10, 15, 22, 23])) * 3600 + int(rng.integers(0, 3600))
         n1, n2 = int(rng.integers(2, 5 + int(2 * s))), int(rng.integers(2, 5 + int(2 * s)))
         collector = acct(); layer1 = [acct() for _ in range(n1)]; layer2 = [acct() for _ in range(n2)]; cashout = acct()
-        for m in [collector] + layer1 + layer2 + [cashout]:          # decoys: mules also pay normally
+        for m in [collector] + layer1 + layer2 + [cashout]:
             if rng.random() < s:
                 for _ in range(int(rng.integers(2, 7))):
                     add(rng.integers(0, t0), m, n_users + int(rng.integers(0, n_merchants)),

@@ -30,3 +30,25 @@ Note: blend weights tried on the test set, so exploratory. Needs validation-base
 | 1.0 | 0.182 / 39.2% | 0.481 / 65.2% | 0.287 / 49.5% | 0.757 / 85.3% |
 
 Note: single seed, to be confirmed with several seeds.
+
+## Multi-seed robustness (simulator v2, 3 seeds, test PR-AUC, mean ± std)
+
+Graph model, by how the detector was trained:
+
+| Tested at stealth | Normal rings (0.6) | Stealthy rings (0.9) | Mixed (0.3, 0.6, 0.9) |
+|---|---|---|---|
+| 0.0 | 0.997 ± 0.006 | 0.677 ± 0.221 | 1.000 ± 0.000 |
+| 0.6 | 0.948 ± 0.013 | 0.899 ± 0.023 | 0.941 ± 0.006 |
+| 0.8 | 0.922 ± 0.014 | 0.937 ± 0.023 | 0.937 ± 0.018 |
+| 1.0 | 0.526 ± 0.022 | 0.708 ± 0.052 | 0.675 ± 0.068 |
+
+LightGBM, same setup:
+
+| Tested at stealth | Normal rings (0.6) | Stealthy rings (0.9) | Mixed (0.3, 0.6, 0.9) |
+|---|---|---|---|
+| 0.0 | 0.725 ± 0.059 | 0.141 ± 0.047 | 0.756 ± 0.072 |
+| 0.6 | 0.642 ± 0.032 | 0.374 ± 0.008 | 0.615 ± 0.014 |
+| 0.8 | 0.543 ± 0.041 | 0.486 ± 0.012 | 0.541 ± 0.048 |
+| 1.0 | 0.144 ± 0.033 | 0.234 ± 0.021 | 0.185 ± 0.021 |
+
+Raw results: docs/multiseed_results.csv. Three seeds only, so treat differences within one standard deviation as inconclusive.
