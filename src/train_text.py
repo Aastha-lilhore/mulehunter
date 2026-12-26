@@ -8,8 +8,9 @@ from messages import SCAM, LEGIT, make
 rng = random.Random(0)
 sc = [(t, 1) for t in SCAM]; lg = [(t, 0) for t in LEGIT]
 rng.shuffle(sc); rng.shuffle(lg)
-test_pairs, train_pairs = sc[:4] + lg[:3], sc[4:] + lg[3:]     # whole templates held out
+test_pairs, train_pairs = sc[:6] + lg[:6], sc[6:] + lg[6:]     # whole templates held out
 Xtr, ytr = make(train_pairs, 60, rng); Xte, yte = make(test_pairs, 30, rng)
+print("templates:", len(SCAM), "scam,", len(LEGIT), "safe | test messages:", len(Xte))
 
 clf = make_pipeline(TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True),
                     LogisticRegression(max_iter=1000, class_weight="balanced"))

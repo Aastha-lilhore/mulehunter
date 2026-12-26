@@ -16,8 +16,8 @@ background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),line
 .d,h1,h2,.brand,.big,.al b,.al i,.num{font-family:"Big Shoulders Display",Impact,sans-serif}
 header{position:sticky;top:0;z-index:9;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 36px 0;background:var(--hd);border-bottom:2px solid var(--wh)}
 .brand{font-weight:800;font-size:32px;line-height:1;padding-bottom:12px}.brand span{font:500 14px "IBM Plex Sans";color:var(--ch);margin-left:12px}
-nav{display:flex;gap:3px}
-nav button{font:600 15px "IBM Plex Sans";color:var(--ch);background:transparent;border:1px solid transparent;border-bottom:0;padding:9px 20px;cursor:pointer}
+nav{display:flex;gap:3px;flex-wrap:wrap}
+nav button{font:600 15px "IBM Plex Sans";color:var(--ch);background:transparent;border:1px solid transparent;border-bottom:0;padding:9px 18px;cursor:pointer}
 nav button:hover{color:var(--wh);border-color:var(--ln)}nav button.on{color:var(--ink);background:var(--wh)}
 .st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ch);padding-bottom:12px}
 .led{width:10px;height:10px;border-radius:50%;background:var(--ch)}.led.ok{background:var(--mt);box-shadow:0 0 10px var(--mt)}.led.bad{background:var(--rd)}
@@ -38,7 +38,7 @@ h1{font-weight:800;font-size:clamp(54px,7.4vw,104px);line-height:.9;margin:0}
 .g{display:grid;grid-template-columns:1fr 340px;gap:22px}.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
 #cy{height:520px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.1),transparent 70%)}
 .gb{position:relative}#em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ch);font-size:17px;pointer-events:none;text-align:center;padding:20px}
-.lg{display:flex;gap:16px;font-size:12px;color:var(--ch);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--ch);margin-top:8px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 #al{max-height:540px;overflow:auto}
 .al{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-bottom:1px dashed var(--ln);border-left:5px solid var(--c);cursor:pointer}
 .al:hover,.al.on{background:rgba(255,255,255,.12)}.al b{font-size:27px;line-height:1;font-weight:800}.al small{display:block;color:var(--ch);font-size:12px}
@@ -52,6 +52,8 @@ h1{font-weight:800;font-size:clamp(54px,7.4vw,104px);line-height:.9;margin:0}
 label{display:block;margin:16px 0 2px;font-size:13px;color:var(--ch)}
 input,select{width:100%;background:transparent;border:0;border-bottom:2px solid var(--ln);color:var(--wh);padding:6px 2px;font:500 20px "IBM Plex Sans";outline:none;border-radius:0}
 input:focus,select:focus{border-color:var(--am)}option{color:#000}
+textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--ln);color:var(--wh);padding:12px;font:500 17px/1.5 "IBM Plex Sans";outline:none;border-radius:0;resize:vertical}
+textarea:focus{border-color:var(--am)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .bt{background:var(--am);color:var(--ink);border:0;padding:13px 24px;font:700 16px "IBM Plex Sans";cursor:pointer;box-shadow:4px 4px 0 var(--wh);transition:.15s}
 .bt:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--wh)}
@@ -59,6 +61,7 @@ input:focus,select:focus{border-color:var(--am)}option{color:#000}
 .er{color:var(--am);min-height:22px;margin-top:12px;font-weight:600}
 .gauge{text-align:center}.gauge svg{width:100%;max-width:380px}
 .num{display:block;font-weight:800;font-size:112px;line-height:.8;margin-top:-52px}.vd{font-size:20px;font-weight:700;margin-top:12px}
+.mbar{height:10px;border:1px solid var(--wh);margin:20px 0}.mbar u{display:block;height:100%;width:0;background:var(--c,var(--mt));transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}.ch span{border:1px solid var(--ln);padding:4px 10px;font-size:12px;color:var(--ch)}.ch b{color:var(--wh)}
 .seg{display:inline-flex;border:1px solid var(--wh)}.seg button{font:600 14px "IBM Plex Sans";color:var(--wh);background:transparent;border:0;padding:9px 16px;cursor:pointer}.seg button.on{background:var(--wh);color:var(--ink)}
 input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border:0;background:linear-gradient(90deg,var(--mt),var(--am),var(--rd));margin:30px 0 8px}
@@ -92,7 +95,7 @@ header{transition:padding .3s}header.sm{padding-top:6px}header.sm .brand{font-si
 <div id="pg"></div><div id="spot"></div><button id="top" aria-label="Back to top">↑</button>
 <header>
   <div class="brand">MuleHunter<span>Follow the money through the mule network</span></div>
-  <nav id="nav"><button class="on" data-v="ov">Overview</button><button data-v="sc">Payment scorer</button><button data-v="lab">Adversarial lab</button><button data-v="rs">Model results</button></nav>
+  <nav id="nav"><button class="on" data-v="ov">Overview</button><button data-v="sc">Payment scorer</button><button data-v="msg">Message checker</button><button data-v="lab">Adversarial lab</button><button data-v="rs">Model results</button></nav>
   <div class="st"><span id="dm">Showing demo data</span><i class="led" id="led"></i><span id="stxt">Connecting</span></div>
 </header>
 <div class="tick"><div id="tk"></div></div>
@@ -140,6 +143,24 @@ header{transition:padding .3s}header.sm{padding-top:6px}header.sm .brand{font-si
   </div>
 </section>
 
+<section class="v" id="msg">
+  <div class="hero"><div><h1>Is this message a scam?</h1><p>Paste an SMS or chat message in English, Hindi or Hinglish. The checker scores it and lists the warning signs it found.</p></div><div></div></div>
+  <div class="fm">
+    <div class="sec"><h2>Message</h2>
+      <label for="mtxt">Paste the message</label>
+      <textarea id="mtxt" rows="7" placeholder="Aapka KYC pending hai, abhi update karo warna account band ho jayega..."></textarea>
+      <div class="row"><button class="bt" id="mgo">Check message</button><button class="gh" id="mS">Scam example</button><button class="gh" id="mN">Safe example</button></div>
+      <div class="er" id="merr"></div>
+    </div>
+    <div class="sec"><h2>Verdict</h2>
+      <div class="gauge"><span class="num" id="mn" style="margin-top:0">--</span><div class="vd" id="mv">Waiting for a message</div></div>
+      <div class="mbar"><u id="mb"></u></div>
+      <div class="ch" id="mc"></div>
+      <div class="fine">Trained on synthetic English, Hindi and Hinglish messages. A hint, not a guarantee. Never share an OTP or PIN, and never click unknown links.</div>
+    </div>
+  </div>
+</section>
+
 <section class="v" id="lab">
   <div class="hero"><div><h1>Fraudsters adapt.</h1><p>Make the rings stealthier and see what happens to detection. At 0 the rings are blatant. At 1 they use small amounts, slow hops, real accounts and decoy payments.</p></div><div></div></div>
   <div class="sec"><h2>Stealth test</h2>
@@ -160,7 +181,7 @@ header{transition:padding .3s}header.sm{padding-top:6px}header.sm .brand{font-si
   <div class="sec"><h2>PR-AUC by model</h2>
     <div class="cb" style="height:330px"><canvas id="cR"></canvas></div>
     <table><thead><tr><th>Model</th><th>PR-AUC</th><th>Fraud found in top 1%</th></tr></thead><tbody id="tb"></tbody></table>
-    <div class="fine">Exploratory single-run numbers. The blend weight was tried on the test set and the Colab LightGBM used a slightly different feature set, so these will be re-run with several seeds before publication.</div>
+    <div class="fine">Single-run numbers. The blend weight was tried on the test set and the Colab LightGBM used a slightly different feature set.</div>
   </div>
 </section>
 </main>
@@ -236,6 +257,20 @@ async function score(){
 $("go").onclick=score;
 $("pN").onclick=()=>{$("snd").value=123;$("rcv").value=51000;$("amt").value=450;$("chn").value="merchant";$("ts").value="2026-01-29T14:30"};
 $("pS").onclick=()=>{$("snd").value=7;$("rcv").value=70001;$("amt").value=38000;$("chn").value="p2p";$("ts").value="2026-01-29T03:10"};
+
+async function checkMsg(){
+  $("merr").textContent="";const t=$("mtxt").value.trim();if(!t){$("merr").textContent="Paste a message first.";return}
+  try{const r=await fetch("/check_message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+    if(!r.ok){$("merr").textContent=r.status===503?"The message model is not trained yet. Run python src/train_text.py and restart the server.":"The API rejected this message (error "+r.status+").";return}
+    const d=await r.json(),p=d.scam_probability,c=p>=.7?V("--rd"):p>=.4?V("--am"):V("--mt");
+    $("mn").textContent=Math.round(p*100)+"%";$("mn").style.color=c;
+    $("mv").textContent={scam:"Likely a scam",suspicious:"Suspicious, be careful",safe:"Looks safe"}[d.label];$("mv").style.color=c;
+    const b=$("mb");b.style.setProperty("--c",c);b.style.width=Math.round(p*100)+"%";
+    $("mc").innerHTML=d.signals.length?d.signals.map(s=>"<span>"+s+"</span>").join(""):"<span>No obvious warning signs found</span>";
+  }catch(e){$("merr").textContent="Cannot reach the API. Start the server and try again."}}
+$("mgo").onclick=checkMsg;
+$("mS").onclick=()=>{$("mtxt").value="Aapka Paytm KYC pending hai, aaj hi update karo warna wallet band ho jayega http://kyc-update.in"};
+$("mN").onclick=()=>{$("mtxt").value="Bhai kal ka movie plan pakka hai, 7 baje milte hain"};
 
 const LAB={base:{G:[1,.978,.939,.913,.481],L:[.639,.683,.613,.559,.182],rG:[1,.994,.975,.971,.652],rL:[.963,.94,.862,.763,.392]},adv:{G:[.964,.893,.904,.933,.757],L:[.114,.253,.438,.511,.287],rG:[1,.969,.975,.971,.853],rL:[.36,.587,.776,.765,.495]}};
 const LV=["0.0","0.3","0.6","0.8","1.0"];let mode="base";

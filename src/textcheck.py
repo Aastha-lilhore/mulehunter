@@ -4,7 +4,8 @@ MODEL = joblib.load("models/text_clf.joblib") if os.path.exists("models/text_clf
 
 SIGNALS = [
  ("Contains a link", r"https?://|bit\.ly|www\."),
- ("Creates urgency", r"\b(urgent|urgently|immediately|tonight|abhi|turant|expire|blocked|freeze)\b|तुरंत|आज"),
+ ("Creates urgency or threatens to cut service", r"\b(urgent|urgently|immediately|tonight|abhi|turant|expire|blocked|freeze|suspended|deactivated|warna|band ho|aaj hi|aaj raat)\b|तुरंत|आज|within \d+ (hours|minutes)"),
+ ("Asks you to update or verify details", r"\b(update|verify)\b.{0,30}\b(now|abhi|karo|karein|here|link)\b"),
  ("Asks for money or a fee", r"\b(fee|fees|registration|return|wapas|bhej do|bhejo)\b"),
  ("Asks you to share an OTP or PIN", r"(share|send|tell|give|bataiye|bhejo)\b.{0,30}\b(otp|pin)\b|\b(otp|pin)\b.{0,25}\b(bataiye|bhejo|batao)|pin daalo"),
  ("Promises a prize or refund", r"\b(won|lucky draw|jeeta|refund|congratulations|badhai)\b"),

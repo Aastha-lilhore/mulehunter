@@ -18,6 +18,16 @@ SCAM = [
  "Your refund of Rs {amt} is pending. Accept the collect request on UPI to receive it",
  "Refund Rs {amt} aapko milega. UPI collect request accept karo aur PIN daalo",
  "Parcel on hold, customs fee Rs {fee} due. Pay at {link} or it will be returned",
+ "Your SIM will be deactivated in 2 hours. Verify Aadhaar now: {link}",
+ "Aapka SIM band ho jayega. Abhi Aadhaar verify karo {link}",
+ "Loan approved Rs {amt} without documents! Pay processing fee Rs {fee} to receive.",
+ "Instant loan mil jayega bina documents ke. Pehle processing fee Rs {fee} bhejo.",
+ "Hi, I am your relative in trouble, send Rs {amt} urgently on {upi}, will explain later.",
+ "Beta main hospital me hu, turant Rs {amt} bhej do {upi} par, baad me batata hu.",
+ "Income tax refund of Rs {amt} approved. Update your bank details here {link}",
+ "Aapke Aadhaar se illegal activity hui hai. Police case se bachne ke liye {phone} par call karein.",
+ "Dear user, your PAN card will be suspended. Update now at {link}",
+ "Free recharge Rs {amt} offer! Click {link} and enter your UPI PIN to claim.",
 ]
 
 LEGIT = [
@@ -35,6 +45,21 @@ LEGIT = [
  "Dost, tera Rs {amt} kal wapas kar dunga, salary aate hi",
  "Your {bank} statement for this month is ready. View it in the app.",
  "Interview scheduled on {day} at 11 am. Please carry your documents.",
+ "Your {bank} account ending 4321 was credited with Rs {amt} on {day}. Thank you for banking with us.",
+ "Dear customer, your KYC is updated successfully. No further action needed.",
+ "Hi, this is a reminder for your appointment on {day}. Reply YES to confirm.",
+ "Your {bank} credit card bill of Rs {amt} is due on {day}. Pay via the official {bank} app.",
+ "Order delivered. Rate your experience in the app.",
+ "Aapke {bank} account me Rs {amt} credit hua hai. Dhanyavaad.",
+ "Kal office ka kaam khatam karke call karta hu.",
+ "Happy birthday! Let's celebrate this weekend.",
+ "Your cab is arriving in 3 minutes. The driver will call you on reaching.",
+ "Aapki train ki ticket confirm ho gayi hai. PNR details app me dekhein.",
+ "Hi, can you send me the notes for today's class? I will return the book tomorrow.",
+ "Your electricity payment of Rs {amt} was received. Thank you.",
+ "Bhai, party ke liye Rs {amt} UPI kar diya, check kar le.",
+ "Your OTP for login is {otp}. Valid for 10 minutes. Never share it.",
+ "Your Aadhaar update request has been received. You will be notified by SMS.",
 ]
 
 def fill(t, rng):
