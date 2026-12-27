@@ -1,5 +1,7 @@
 # MuleHunter
 
+**Live demo:** https://mulehunter-64ev.onrender.com (free hosting, so the first visit may take about a minute to wake up)
+
 **Graph AI that finds mule accounts and scam rings in digital payments, scores payments in real time, and is stress-tested against fraudsters that adapt.**
 
 ![Overview](docs/images/overview.png)
@@ -104,7 +106,7 @@ docs/       results and screenshots
 - [x] Dashboard with graph view, scorer, message checker and adversarial lab
 - [x] Hinglish scam-message checker
 - [ ] GNN ring detection as a batch job
-- [ ] Public deployment
+- [x] Public deployment
 
 ## Limitations and ethics
 
