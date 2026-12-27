@@ -1,7 +1,6 @@
 .venv
 .git
 data
-models
 notebooks
 docs
 __pycache__

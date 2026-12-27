@@ -1,15 +1,20 @@
+import os, time
+from collections import defaultdict, deque
 from datetime import datetime
+from typing import Literal
 import joblib, numpy as np, pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException, Path, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Column, Integer, Float, String, DateTime, func, or_
 from sqlalchemy.orm import declarative_base, sessionmaker
 from features import FEATURES
 from textcheck import check as check_text
-import os
 
 EPOCH = datetime(1970, 1, 1)
+MAX_ROWS = int(os.getenv("MAX_ROWS", "200000"))      # stop saving payments after this many
+MAX_PAIRS = int(os.getenv("MAX_PAIRS", "3000000"))   # stop growing the in-memory history after this
+RATE_LIMIT = int(os.getenv("RATE_LIMIT", "0"))       # POST requests per minute per visitor, 0 = off
 
 model = joblib.load("models/lgb_v1.joblib")
 DB_URL = os.getenv("DATABASE_URL", "sqlite:///mulehunter.db")
@@ -29,16 +34,18 @@ class Txn(Base):
 
 Base.metadata.create_all(engine)
 Session = sessionmaker(bind=engine)
+with Session() as _s:
+    rows_added = _s.query(func.count(Txn.id)).scalar() or 0
 
 class Payment(BaseModel):
     timestamp: datetime
-    sender: int
-    receiver: int
-    amount: float
-    channel: str = "p2p"
+    sender: int = Field(ge=0, le=10_000_000)
+    receiver: int = Field(ge=0, le=10_000_000)
+    amount: float = Field(gt=0, le=10_000_000)
+    channel: Literal["p2p", "merchant"] = "p2p"
 
 class Message(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=2000)
 
 class FeatureStore:
     def __init__(self):
@@ -62,7 +69,7 @@ class FeatureStore:
 
 store = FeatureStore()
 
-def warm_start(path="data/sim_v2.csv", frac=0.8):
+def warm_start(path=os.getenv("WARM_PATH", "data/sim_v2.csv"), frac=float(os.getenv("WARM_FRAC", "0.8"))):
     h = pd.read_csv(path, usecols=["timestamp", "sender", "receiver"], parse_dates=["timestamp"])
     h = h.sort_values("timestamp", kind="stable").iloc[:int(len(h) * frac)]
     secs = (h["timestamp"] - pd.Timestamp("1970-01-01")).dt.total_seconds().values
@@ -73,6 +80,26 @@ def warm_start(path="data/sim_v2.csv", frac=0.8):
 warm_start()
 
 app = FastAPI(title="MuleHunter scoring API")
+HITS = defaultdict(deque)
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    if RATE_LIMIT > 0 and request.method == "POST":
+        fwd = request.headers.get("x-forwarded-for")
+        ip = (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown"))
+        now = time.time(); q = HITS[ip]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= RATE_LIMIT:
+            return JSONResponse({"detail": "Too many requests. Please slow down."}, status_code=429)
+        q.append(now)
+        if len(HITS) > 10000:
+            HITS.clear()
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    return resp
 
 @app.get("/")
 def home():
@@ -84,14 +111,22 @@ def health():
 
 @app.post("/score")
 def score(p: Payment):
+    global rows_added
+    if p.timestamp.tzinfo is not None:
+        p.timestamp = p.timestamp.replace(tzinfo=None)
+    if not 2000 <= p.timestamp.year <= 2100:
+        raise HTTPException(status_code=422, detail="Timestamp out of range")
     f = store.features(p)
     risk = float(model.predict_proba(pd.DataFrame([f])[FEATURES])[0, 1])
     decision = "block_review" if risk >= 0.7 else "review" if risk >= 0.3 else "allow"
-    with Session() as s:
-        s.add(Txn(ts=p.timestamp, sender=p.sender, receiver=p.receiver, amount=p.amount,
-                  channel=p.channel, risk=risk, decision=decision))
-        s.commit()
-    store.update(p)
+    if rows_added < MAX_ROWS:
+        with Session() as s:
+            s.add(Txn(ts=p.timestamp, sender=p.sender, receiver=p.receiver, amount=p.amount,
+                      channel=p.channel, risk=risk, decision=decision))
+            s.commit()
+        rows_added += 1
+    if len(store.pair) < MAX_PAIRS:
+        store.update(p)
     return {"risk": round(risk, 4), "decision": decision, "features": f}
 
 @app.post("/check_message")
@@ -112,14 +147,14 @@ def stats():
     return {"scored": total, "alerts": flagged, "high": high}
 
 @app.get("/alerts")
-def alerts(limit: int = 20):
+def alerts(limit: int = Query(20, ge=1, le=500)):
     with Session() as s:
         rows = s.query(Txn).filter(Txn.decision != "allow").order_by(Txn.risk.desc()).limit(limit).all()
         return [{"id": r.id, "sender": r.sender, "receiver": r.receiver, "amount": r.amount,
                  "risk": round(r.risk, 4), "decision": r.decision, "ts": r.ts.isoformat()} for r in rows]
 
 @app.get("/graph/{account}")
-def graph(account: int, depth: int = 4, min_risk: float = 0.02):
+def graph(account: int = Path(ge=0, le=10_000_000), depth: int = Query(4, ge=1, le=6), min_risk: float = Query(0.02, ge=0, le=1)):
     seen, frontier, edges = {account}, {account}, {}
     with Session() as s:
         for _ in range(depth):

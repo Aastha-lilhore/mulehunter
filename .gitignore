@@ -8,3 +8,6 @@ models/*
 !models/.gitkeep
 .vscode/
 *.db
+
+!models/lgb_v1.joblib
+!models/text_clf.joblib

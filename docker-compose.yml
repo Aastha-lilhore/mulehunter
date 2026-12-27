@@ -12,10 +12,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
   api:
     build: .
     environment:
       DATABASE_URL: postgresql+psycopg2://mule:mule_pass@db:5432/mulehunter
+      MAX_ROWS: "200000"
+      MAX_PAIRS: "3000000"
+      RATE_LIMIT: "0"
+
     ports:
       - "8000:8000"
     depends_on:
@@ -24,5 +29,6 @@ services:
     volumes:
       - ./data:/app/data:ro
       - ./models:/app/models:ro
+
 volumes:
   pgdata:
