@@ -86,7 +86,7 @@ HITS = defaultdict(deque)
 async def guard(request: Request, call_next):
     if RATE_LIMIT > 0 and request.method == "POST":
         fwd = request.headers.get("x-forwarded-for")
-        ip = (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown"))
+        ip = (fwd.split(",")[-1].strip() if fwd else (request.client.host if request.client else "unknown"))
         now = time.time(); q = HITS[ip]
         while q and now - q[0] > 60:
             q.popleft()
